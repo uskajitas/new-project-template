@@ -62,5 +62,17 @@ export async function initDb(): Promise<void> {
   `);
   await db.query(`CREATE INDEX IF NOT EXISTS __PROJECT_DB___page_views_created_idx ON __PROJECT_DB___page_views ("createdAt");`);
 
+  // Every ADMIN_EMAILS account is an admin row from the start, not only after
+  // its first sign-in, so both owners always appear on the Users page.
+  const admins = (process.env.ADMIN_EMAILS || '')
+    .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  for (const email of admins) {
+    await db.query(
+      `INSERT INTO __PROJECT_DB___users (email, role, approved) VALUES ($1, 'admin', TRUE)
+       ON CONFLICT (email) DO UPDATE SET role = 'admin', approved = TRUE`,
+      [email],
+    );
+  }
+
   console.log('[db] __PROJECT_DB___ tables ready (users, settings, page_views)');
 }
