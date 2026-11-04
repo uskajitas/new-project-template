@@ -17,7 +17,8 @@ const Layer = styled.div`
 `;
 const Media = styled.div<{ $ready: boolean }>`
   position: absolute;
-  inset: -28%;
+  /* Only as much past the screen as the blur needs, so an unblurred picture sits exactly in it. */
+  inset: calc(var(--bd-bleed, 0px) * -1);
   filter: var(--bd-filter);
   opacity: ${({ $ready }) => ($ready ? 1 : 0)};
   transition: opacity 900ms ease-out;
@@ -25,18 +26,19 @@ const Media = styled.div<{ $ready: boolean }>`
 const Img = styled.div`
   position: absolute;
   inset: 0;
-  background: var(--bd-url) center / cover repeat;
-  transform: translate(calc((50 - var(--bd-x, 50)) * 0.56%), calc((50 - var(--bd-y, 50)) * 0.56%))
-    scale(var(--bd-scale, 1));
+  background-image: var(--bd-url);
+  background-repeat: no-repeat;
+  background-position: calc(var(--bd-x, 50) * 1%) calc(var(--bd-y, 50) * 1%);
 `;
 const Vid = styled.video`
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: translate(calc((50 - var(--bd-x, 50)) * 0.35%), calc((50 - var(--bd-y, 50)) * 0.35%))
-    scale(var(--bd-scale, 1));
+  object-fit: var(--bd-fit, cover);
+  object-position: calc(var(--bd-x, 50) * 1%) calc(var(--bd-y, 50) * 1%);
+  transform-origin: calc(var(--bd-x, 50) * 1%) calc(var(--bd-y, 50) * 1%);
+  transform: scale(var(--bd-zoom, 1));
 `;
 const Tint = styled.div`
   position: absolute;
@@ -107,6 +109,38 @@ function useImageReady(url: string, enabled: boolean): boolean {
   return ready;
 }
 
+/** The picture's size on screen. Zoom 0 is the whole picture, 1 fills the box, above 1 zooms in. */
+function usePictureSize(url: string, zoom: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [picture, setPicture] = useState<{ w: number; h: number } | null>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    setPicture(null);
+    const img = new Image();
+    img.onload = () => setPicture({ w: img.naturalWidth, h: img.naturalHeight });
+    img.src = url;
+  }, [url]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const seen = new ResizeObserver(measure);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [url]);
+  if (!picture || !box || !picture.w || !picture.h) return { ref, backgroundSize: 'cover' };
+  const whole = Math.min(box.w / picture.w, box.h / picture.h);
+  const fill = Math.max(box.w / picture.w, box.h / picture.h);
+  const factor = zoom < 1 ? whole + (fill - whole) * zoom : fill * zoom;
+  return { ref, backgroundSize: `${picture.w * factor}px ${picture.h * factor}px` };
+}
+
+const Picture: React.FC<{ as: any; url: string; zoom: number }> = ({ as: Tag, url, zoom }) => {
+  const { ref, backgroundSize } = usePictureSize(url, zoom);
+  return <Tag ref={ref} style={{ backgroundSize }} />;
+};
+
 // Chrome only autoplays when the element is muted before it loads, and the
 // React prop does not always land as an attribute. Set it on the element,
 // call play(), and retry on the first pointer/key event if the browser
@@ -169,7 +203,9 @@ export const Backdrop: React.FC = () => {
   return (
     <Layer aria-hidden>
       <Media $ready={ready}>
-        {m.kind === 'image' && m.url && <Img />}
+        {m.kind === 'image' && m.url && (
+          <Picture as={Img} url={m.url} zoom={theme.backdrop.scale ?? 1} />
+        )}
         {m.kind === 'video' && m.url && (
           <AutoVideo url={m.url} as={Vid} onReady={() => setVidReady(true)} />
         )}
@@ -189,7 +225,7 @@ const BandLayer = styled.div`
 `;
 const BandMedia = styled.div<{ $ready: boolean }>`
   position: absolute;
-  inset: -28%;
+  inset: calc(var(--band-bleed, 0px) * -1);
   filter: var(--band-filter);
   opacity: ${({ $ready }) => ($ready ? 1 : 0)};
   transition: opacity 700ms ease-out;
@@ -197,24 +233,19 @@ const BandMedia = styled.div<{ $ready: boolean }>`
 const BandImg = styled.div`
   position: absolute;
   inset: 0;
-  background: var(--band-url) center / cover repeat;
-  transform: translate(
-      calc((50 - var(--band-x, 50)) * 0.56%),
-      calc((50 - var(--band-y, 50)) * 0.56%)
-    )
-    scale(var(--band-scale, 1));
+  background-image: var(--band-url);
+  background-repeat: no-repeat;
+  background-position: calc(var(--band-x, 50) * 1%) calc(var(--band-y, 50) * 1%);
 `;
 const BandVid = styled.video`
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: translate(
-      calc((50 - var(--band-x, 50)) * 0.35%),
-      calc((50 - var(--band-y, 50)) * 0.35%)
-    )
-    scale(var(--band-scale, 1));
+  object-fit: var(--band-fit, cover);
+  object-position: calc(var(--band-x, 50) * 1%) calc(var(--band-y, 50) * 1%);
+  transform-origin: calc(var(--band-x, 50) * 1%) calc(var(--band-y, 50) * 1%);
+  transform: scale(var(--band-zoom, 1));
 `;
 const BandTint = styled.div`
   position: absolute;
@@ -244,7 +275,9 @@ export const BandBackdrop: React.FC = () => {
   return (
     <BandLayer aria-hidden>
       <BandMedia $ready={ready}>
-        {m.kind === 'image' && m.url && <BandImg />}
+        {m.kind === 'image' && m.url && (
+          <Picture as={BandImg} url={m.url} zoom={theme.band.scale ?? 1} />
+        )}
         {m.kind === 'video' && m.url && (
           <AutoVideo url={m.url} as={BandVid} onReady={() => setVidReady(true)} />
         )}

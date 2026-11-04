@@ -43,6 +43,9 @@ function backdropVars(prefix: string, b: Backdrop, set: (k: string, v: string) =
   set(`${prefix}-x`, String(b.posX ?? 50));
   set(`${prefix}-y`, String(b.posY ?? 50));
   set(`${prefix}-scale`, String(b.scale ?? 1));
+  set(`${prefix}-zoom`, String(Math.max(1, b.scale ?? 1)));
+  set(`${prefix}-fit`, (b.scale ?? 1) < 1 ? 'contain' : 'cover');
+  set(`${prefix}-bleed`, `${(b.blur || 0) * 2}px`);
 }
 
 export function applyTheme(t: ThemeDoc, target?: HTMLElement | null): void {

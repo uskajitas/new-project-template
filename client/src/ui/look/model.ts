@@ -18,7 +18,7 @@ export interface Backdrop {
   position: string; // legacy free text; ignored when posX/posY are set
   posX: number; // 0..100 percent, where the picture is anchored horizontally
   posY: number; // 0..100 percent
-  scale: number; // 1..3, zoom into the picture
+  scale: number; // 0 the whole picture, 1 fills the screen, up to 3 zooms in
 }
 
 export interface Glass {
