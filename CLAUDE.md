@@ -41,8 +41,8 @@ Every project starts on this UI and stays on it. Read docs/UI_GUIDELINES.md befo
 - **Client shell** (`client/src/`): `App.tsx`, `app_setup.tsx` (the menu), `auth/` (sign-in and the
   user), `ui/` (the component library and the shell), `pages/`.
 - **Look panel:** account menu > Look (admins). Every visual setting, saved per app, so each app
-  looks unique on the same patterns. Never remove it. Client `ui/look/`, server `theme.ts`, `fonts.ts`.
-- **Look:** uwidget's Glassomorphic skin (`client/src/skin.ts`, `client/src/ui/`), seeded from
+  looks unique on the same patterns. Never remove it. Client: uwidget's `@skin/look`, server `theme.ts`, `fonts.ts`.
+- **Glass UI, Look, Source code:** uwidget's skin, imported as `@skin/...`, never copied (`../uwidget/docs/SHARED_SKIN.md`). Seeded from
   `server/seed` on the first start.
 - **Widget manager:** uwidget's, never a copy: `@widget_manager/...` resolves to
   `../uwidget/client/src/widget_manager` (uwidget checked out beside this repo).
