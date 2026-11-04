@@ -1,6 +1,6 @@
 // Dropdown — custom select, ported from ugen3d's component library (which
 // came from genshape3d). No native browser dropdowns anywhere in the app.
-// Rethemed to the glass palette: sky focus, amber accent on the
+// Rethemed to ufleet's glass palette: sky focus, amber accent on the
 // active option, translucent lifted panel.
 //
 // Usage:

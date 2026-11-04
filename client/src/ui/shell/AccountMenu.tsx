@@ -1,6 +1,6 @@
 // The account. Not a corporate avatar-and-caret: a glass orb in the top bar
 // that opens an identity card sliding in from the right edge. The card shows
-// who is signed in, the profile and sign out.
+// who you are, the profile, the Look controls and sign out.
 
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -390,6 +390,12 @@ const I = {
       <path d="M6 9l6 6 6-6" />
     </svg>
   ),
+  look: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M3 12.5l7.5-7.5 1.5 1.5L4.5 14H3z" />
+      <path d="M9.5 6l1.5 1.5M12 2l2 2" />
+    </svg>
+  ),
   out: (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="M6 2H3v12h3M10 11l3-3-3-3M13 8H6" />
@@ -397,7 +403,7 @@ const I = {
   ),
 };
 
-export const AccountMenu: React.FC = () => {
+export const AccountMenu: React.FC<{ onOpenLook(): void }> = ({ onOpenLook }) => {
   const { user, isAdmin } = useAppUser();
   const { signOut } = useAuth();
   const nav = useNavigate();
@@ -463,6 +469,15 @@ export const AccountMenu: React.FC = () => {
                   </span>
                   <span className="go">›</span>
                 </Action>
+                {isAdmin && (
+                  <Action onClick={() => go(onOpenLook)}>
+                    <span className="ic">{I.look}</span>
+                    <span>
+                      <span className="t">Look</span>
+                    </span>
+                    <span className="go">›</span>
+                  </Action>
+                )}
                 <Action
                   $danger
                   onClick={() =>

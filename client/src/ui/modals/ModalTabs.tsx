@@ -1,3 +1,4 @@
+import React from 'react';
 import styled from 'styled-components';
 
 // Tabs inside a modal: a dot of its colour before each name, the open one underlined.

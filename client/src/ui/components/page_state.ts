@@ -28,6 +28,6 @@ export function usePage(total: number, start = 50): Page {
       setSize(next);
       setPage(1);
     },
-    slice: <T>(rows: T[]) => rows.slice((page - 1) * size, page * size),
+    slice: <T,>(rows: T[]) => rows.slice((page - 1) * size, page * size),
   };
 }

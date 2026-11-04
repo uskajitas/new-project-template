@@ -1,19 +1,23 @@
 import { css } from 'styled-components';
 
 // One glass recipe, parameterised by surface. Every surface reads its own
-// CSS variables (set by look/apply.ts).
+// CSS variables (set by look/apply.ts) so the Look panel tunes each one.
 export type Surface =
   | 'widget'
   | 'card'
   | 'sidebar'
   | 'topbar'
+  | 'feed'
   | 'input'
   | 'button'
   | 'dropdown'
   | 'panel'
   | 'tooltip'
   | 'badge'
-  | 'icon';
+  | 'icon'
+  | 'dashZone'
+  | 'dashCell'
+  | 'dashTalk';
 
 export const glass = (s: Surface) => css`
   background: var(--g-${s}-bg);
@@ -22,6 +26,12 @@ export const glass = (s: Surface) => css`
   border: 1px solid var(--g-${s}-border);
   box-shadow: var(--g-${s}-sheen);
   border-radius: var(--g-${s}-radius);
+`;
+
+/** Same glass, plus the outer drop for things that float over content. */
+export const glassRaised = (s: Surface) => css`
+  ${glass(s)}
+  box-shadow: var(--g-${s}-sheen), 0 18px 48px rgba(0, 0, 0, 0.45);
 `;
 
 export const heading = css`

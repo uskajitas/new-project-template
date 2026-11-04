@@ -36,3 +36,6 @@ export function placeBeside(
 
   return { left: clampX(a.left), top: clampY(a.bottom + GAP) };
 }
+
+export const windowOf = (container?: HTMLElement | null): Window =>
+  container?.ownerDocument.defaultView ?? window;

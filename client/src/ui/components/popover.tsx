@@ -95,8 +95,8 @@ export function Popover({
     };
     // Opening another shared popup closes this one without a global provider.
     const other = () => close.current();
-    doc.dispatchEvent(new Event('__PROJECT_NAME__:popover-open'));
-    doc.addEventListener('__PROJECT_NAME__:popover-open', other);
+    doc.dispatchEvent(new Event('ufleet:popover-open'));
+    doc.addEventListener('ufleet:popover-open', other);
     reposition();
     (
       el.querySelector<HTMLElement>('[aria-selected="true"],[aria-pressed="true"]') ||
@@ -158,7 +158,7 @@ export function Popover({
     if (anchor?.current) observer.observe(anchor.current);
     return () => {
       observer.disconnect();
-      doc.removeEventListener('__PROJECT_NAME__:popover-open', other);
+      doc.removeEventListener('ufleet:popover-open', other);
       doc.removeEventListener('pointerdown', outside, true);
       doc.removeEventListener('focusin', outside);
       doc.removeEventListener('keydown', key, true);

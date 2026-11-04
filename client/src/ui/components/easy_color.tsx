@@ -21,7 +21,8 @@ const Swatch = styled.button<{ $color: string }>`
   cursor: pointer;
   /* A checkerboard under the colour, so a transparent one reads as such. */
   background-color: #fff;
-  background-image: linear-gradient(45deg, #bbb 25%, transparent 25%),
+  background-image:
+    linear-gradient(45deg, #bbb 25%, transparent 25%),
     linear-gradient(-45deg, #bbb 25%, transparent 25%),
     linear-gradient(45deg, transparent 75%, #bbb 75%),
     linear-gradient(-45deg, transparent 75%, #bbb 75%);
@@ -49,7 +50,7 @@ const Cover = styled.div`
   z-index: 3000;
 `;
 /** The picker's panel, in the look's glass; the picker reads its colours from the --ws-* names. */
-const ColorPanel = styled.div`
+export const ColorPanel = styled.div`
   ${glass('dropdown')}
   padding: 12px;
   border-radius: 12px;
@@ -70,6 +71,18 @@ const Floating = styled(ColorPanel)`
 
 const PANEL_W = 253;
 const PANEL_H = 400;
+
+/** The full picker, inline (a page, a panel). */
+export const ColorPicker: React.FC<{
+  value: string;
+  onChange(value: string): void;
+  palette?: string[];
+}> = ({ value, onChange, palette }) => (
+  <ColorPanel>
+    <ColorPickerCustom color={value} onChange={onChange} onChangeComplete={rememberColour} />
+    <ColorPalette value={value} onPick={onChange} palette={palette} />
+  </ColorPanel>
+);
 
 export const EasyColor: React.FC<{
   value: string;

@@ -12,6 +12,7 @@ import { requireUser } from './auth';
 import { versionRoute } from './version';
 import { sourceDir, sourceFile, sourceFind, sourceParts, sourceStats } from './source';
 import theme, { initTheme, UPLOAD_DIR } from './theme';
+import fonts from './fonts';
 
 const PORT = parseInt(process.env.PORT || '__PROJECT_PORT_BACKEND__', 10);
 
@@ -41,10 +42,11 @@ app.get('/api/health', (_req, res) => {
 // The look's pictures are public (the landing page shows them before sign-in).
 app.use('/api/assets', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true, index: false }));
 
-app.use('/api', accessGate({ publicPaths: [/^\/health$/, /^\/track\/pageview$/, /^\/theme\/public$/] }));
+app.use('/api', accessGate({ publicPaths: [/^\/health$/, /^\/track\/pageview$/, /^\/theme\/public$/, /^\/fonts\/google$/] }));
 app.use('/api', usersApi);
 app.use('/api', trackingApi);
 app.use('/api', theme);
+app.use('/api', fonts);
 
 // The Source code pages (Docs in the menu).
 app.get('/api/source/dir', requireUser, (req, res) => res.json(sourceDir(String(req.query.path || ''))));

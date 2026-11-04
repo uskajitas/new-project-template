@@ -2,9 +2,10 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { PageLoadFailed } from './PageLoadFailed';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { glass, heading, mono, shadowed, tintedGlass } from '../components/glass';
 import { BandBackdrop } from '../effects/Backdrop';
+import { LookPanel } from '../look/LookPanel';
 import { AccountMenu } from './AccountMenu';
 import { useStoredFlag } from '../data/useStoredFlag';
 import { ICONS } from '../icons/icons';
@@ -181,6 +182,19 @@ const TopInfo = styled.div`
     display: none;
   }
 `;
+/** A status pill for the top bar (`$c`: ok, danger, info…). */
+export const Pill = styled.span<{ $c: string }>`
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(var(--c-${({ $c }) => $c}-rgb), 0.45);
+  color: rgb(var(--c-${({ $c }) => $c}-rgb));
+  background: rgba(var(--c-${({ $c }) => $c}-rgb), 0.12);
+  box-shadow: 0 0 12px rgba(var(--c-${({ $c }) => $c}-rgb), 0.2);
+`;
+
 const Side = styled.aside<{ $narrow: boolean; $open?: boolean }>`
   ${glass('sidebar')}
   @media (max-width: 760px) {
@@ -225,6 +239,13 @@ const Side = styled.aside<{ $narrow: boolean; $open?: boolean }>`
     .item { padding: 7px 0; justify-content: center; }
     .item .lbl { display: none; }
     .item.active { box-shadow: 0 0 14px rgba(255,255,255,0.08); }
+    /* The submenu survives the collapse: the hairline and the full machine
+       id go, a short tag stays, so the split is still one click away. */
+    .sub { padding-left: 0; margin-left: 0; }
+    .sub::before { display: none; }
+    .subitem { justify-content: center; padding: 5px 0; }
+    .subitem .lbl, .subitem .st { display: none; }
+    .subitem .abbr { display: inline; }
   `}
 `;
 // The collapse control is a footer row of the menu, the width of the menu,
@@ -314,7 +335,7 @@ const Group = styled.button.attrs({ className: 'grp', type: 'button' })<{
     outline-offset: 2px;
   }
 `;
-const Item = styled(NavLink).attrs({ className: 'item' })<{ $c: string }>`
+const itemCss = css<{ $c: string }>`
   position: relative;
   display: flex;
   align-items: center;
@@ -371,6 +392,128 @@ const Item = styled(NavLink).attrs({ className: 'item' })<{ $c: string }>`
     }
   }
 `;
+const Item = styled(NavLink).attrs({ className: 'item' })<{ $c: string }>`
+  ${itemCss}
+`;
+// A link out to one of the fleet's own projects (the world, the studio): same look, opens in a new tab.
+const ExtItem = styled.a.attrs({ className: 'item', target: '_blank', rel: 'noreferrer' })<{
+  $c: string;
+}>`
+  ${itemCss}
+`;
+// A submenu under a menu item: one row per machine, plus "all" for the whole
+// picture. Smaller and inset than a menu item so it reads as a child of the
+// item above it, never as a peer. It is shown whenever its section is the
+// open one, so the fleet is always one click away from being narrowed to a
+// single machine. Jobs will use the same component when it needs the split.
+const SubList = styled.div.attrs({ className: 'sub' })`
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 4px 0;
+  padding-left: 20px;
+  position: relative;
+  /* One hairline runs the height of the group: the children hang off it. */
+  &::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 2px;
+    bottom: 2px;
+    width: 1px;
+    background: linear-gradient(
+      180deg,
+      rgba(var(--c-fleet-rgb), 0.5),
+      rgba(var(--c-fleet-rgb), 0.08)
+    );
+  }
+`;
+const SubItem = styled(NavLink).attrs({ className: 'subitem' })<{ $c: string }>`
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.81rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: rgba(228, 232, 242, 0.72);
+  ${shadowed}
+  border: 1px solid transparent;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: none;
+    background: currentColor;
+    opacity: 0.55;
+  }
+  .lbl {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .abbr {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+  }
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+  &.active {
+    color: #fff;
+    background: rgba(var(--c-${({ $c }) => $c}-rgb), 0.16);
+    border-color: rgba(var(--c-${({ $c }) => $c}-rgb), 0.3);
+    .dot {
+      opacity: 1;
+      box-shadow: 0 0 6px currentColor;
+    }
+  }
+`;
+// The chevron that folds the machine list away. Icon alone: what it does is
+// the direction it points, and the tooltip says the rest.
+const Chev = styled.span.attrs({ className: 'chev' })<{ $open: boolean }>`
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 6px;
+  line-height: 0;
+  color: rgba(230, 235, 255, 0.6);
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+  svg {
+    width: 13px;
+    height: 13px;
+    display: block;
+  }
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+`;
+
+const SubState = styled.span<{ $on: boolean }>`
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: ${({ $on }) => ($on ? 'rgb(var(--c-ok-rgb))' : 'rgb(154, 163, 184)')};
+  box-shadow: ${({ $on }) => ($on ? '0 0 6px rgb(var(--c-ok-rgb))' : 'none')};
+`;
+
 // A heading inside a section: groups the items under it, never a link.
 const SubHead = styled.div<{ $c: string }>`
   font-size: 0.62rem;
@@ -396,7 +539,13 @@ const Main = styled.main`
 
 // Small inline glyphs. No icon library; just enough shape to scan the menu.
 export const I = {
-  connect: (
+  dashboard: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="2" y="2" width="12" height="12" rx="1.6" />
+      <path d="M2 5.5h12M2 10.5h12M5.5 5.5v5M10.5 5.5v5" />
+    </svg>
+  ),
+  skills: (
     <svg
       viewBox="0 0 16 16"
       fill="none"
@@ -405,19 +554,16 @@ export const I = {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M6.5 9.5l3-3" />
-      <path d="M7 4.5l1.2-1.2a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5l-1.2 1.2a2.5 2.5 0 01-3.5-3.5L5.5 8" />
+      <path d="M3 3h7l3 3v7H3z" />
+      <path d="M10 3v3h3M5.5 9h5M5.5 11.5h3" />
     </svg>
   ),
-  benchmark: (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    >
-      <path d="M2 14h12M4 11.5V8M8 11.5V3.5M12 11.5V6" />
+  machines: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="2" y="3" width="12" height="4" rx="1.2" />
+      <rect x="2" y="9" width="12" height="4" rx="1.2" />
+      <circle cx="5" cy="5" r=".6" fill="currentColor" />
+      <circle cx="5" cy="11" r=".6" fill="currentColor" />
     </svg>
   ),
   settings: (
@@ -438,6 +584,17 @@ export const I = {
       <path d="M3 13.5a5 5 0 0110 0" />
     </svg>
   ),
+  projects: (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    >
+      <path d="M2 4h5l1 1.5h6V13H2z" />
+    </svg>
+  ),
   pipelines: (
     <svg
       viewBox="0 0 16 16"
@@ -450,6 +607,18 @@ export const I = {
       <circle cx="13" cy="4" r="1.8" />
       <circle cx="13" cy="12" r="1.8" />
       <path d="M4.8 8h2.4M7.2 8 11.2 4.4M7.2 8l4 3.6" />
+    </svg>
+  ),
+  calendar: (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    >
+      <rect x="2" y="3" width="12" height="11" rx="1.6" />
+      <path d="M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4" />
     </svg>
   ),
   widgets: (
@@ -484,9 +653,12 @@ export const I = {
 /** One entry of the side menu. */
 export type NavItem = {
   to: string;
+  href?: string;
   label: string;
   icon: keyof typeof I;
   end?: boolean;
+  face?: string;
+  faceName?: string;
   group?: string;
   also?: string[];
 };
@@ -502,7 +674,7 @@ export interface NavSection {
 
 /** What an app gives the shell: its name and mark, its menu, what its top bar shows. */
 export interface ShellSetup {
-  /** Prefix of the keys the shell keeps in the browser (menu state). */
+  /** Prefix of the keys the shell keeps in the browser (menu state, the Look panel). */
   id: string;
   brand: { name: string; sub?: string; logo?: string; home: string };
   sections: NavSection[];
@@ -574,7 +746,9 @@ const NarrowGroup: React.FC<{ sec: NavSection }> = ({ sec }) => {
     const over = at.top - 6 + fly.current.offsetHeight - (window.innerHeight - 8);
     setLift(over > 0 ? over : 0);
   }, [at]);
-  const on = sec.items.some((it) => loc.pathname === it.to || loc.pathname.startsWith(`${it.to}/`));
+  const on = sec.items.some(
+    (it) => !it.href && (loc.pathname === it.to || loc.pathname.startsWith(`${it.to}/`)),
+  );
   const open = () => {
     clearTimeout(timer.current);
     if (btn.current) setAt(btn.current.getBoundingClientRect());
@@ -617,17 +791,40 @@ const NarrowGroup: React.FC<{ sec: NavSection }> = ({ sec }) => {
                 {it.group && it.group !== sec.items[k - 1]?.group && (
                   <SubHead $c={sec.c}>{it.group}</SubHead>
                 )}
-                <Item
-                  to={it.to}
-                  end={it.end}
-                  $c={sec.c}
-                  className={
-                    it.also?.some((p) => loc.pathname.startsWith(p)) ? 'active' : undefined
-                  }
-                >
-                  <span className="ic">{I[it.icon]}</span>
-                  <span className="lbl">{it.label}</span>
-                </Item>
+                {it.href ? (
+                  <ExtItem href={it.href} $c={sec.c} title={it.label}>
+                    <span className="ic">{I[it.icon]}</span>
+                    <span className="lbl">{it.label}</span>
+                  </ExtItem>
+                ) : (
+                  <Item
+                    to={it.to}
+                    end={it.end}
+                    $c={sec.c}
+                    className={
+                      it.also?.some((p) => loc.pathname.startsWith(p)) ? 'active' : undefined
+                    }
+                    title={it.faceName}
+                  >
+                    <span className="ic">
+                      {it.face ? (
+                        <img
+                          src={it.face}
+                          alt=""
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                          }}
+                        />
+                      ) : (
+                        I[it.icon]
+                      )}
+                    </span>
+                    <span className="lbl">{it.label}</span>
+                  </Item>
+                )}
               </React.Fragment>
             ))}
           </Fly>,
@@ -637,11 +834,25 @@ const NarrowGroup: React.FC<{ sec: NavSection }> = ({ sec }) => {
   );
 };
 
-/** The app's frame: top bar, side menu and the page. Every app gives it its own
+/** The app's frame: top bar, side menu, the Look panel and the page. Every app gives it its own
  *  setup and keeps the same look. */
 const Layout: React.FC<{ setup: ShellSetup }> = ({ setup }) => {
   const { sections, brand, info, id } = setup;
   const [narrow, toggleNarrow] = useStoredFlag(`${id}.side.narrow`);
+  const [look, setLook] = useState(() => {
+    try {
+      return localStorage.getItem(`${id}.look.open`) === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(`${id}.look.open`, look ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+  }, [look]);
   const [closed, setClosed] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem(`${id}.side.sections`) || '[]');
@@ -649,12 +860,10 @@ const Layout: React.FC<{ setup: ShellSetup }> = ({ setup }) => {
       return [];
     }
   });
-  const toggleSection = (sectionId: string) => {
+  const toggleSection = (id: string) => {
     if (narrow) return;
     setClosed((prev) => {
-      const next = prev.includes(sectionId)
-        ? prev.filter((x) => x !== sectionId)
-        : [...prev, sectionId];
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
       try {
         localStorage.setItem(`${id}.side.sections`, JSON.stringify(next));
       } catch {
@@ -671,6 +880,7 @@ const Layout: React.FC<{ setup: ShellSetup }> = ({ setup }) => {
 
   return (
     <Shell $narrow={narrow}>
+      <LookPanel open={look} onClose={() => setLook(false)} />
       <Top>
         <BandBackdrop />
         <TopGlass />
@@ -687,7 +897,7 @@ const Layout: React.FC<{ setup: ShellSetup }> = ({ setup }) => {
         </MenuBtn>
         <BrandBlock to={brand.home} $narrow={narrow} title={brand.name}>
           <span className="mk">
-            {brand.logo ? <img src={brand.logo} alt={brand.name} /> : ICONS.brand}
+            {brand.logo ? <img src={brand.logo} alt={brand.name} /> : ICONS['kind.control-plane']}
           </span>
           <span className="w brandword">
             <b>{brand.name}</b>
@@ -696,7 +906,7 @@ const Layout: React.FC<{ setup: ShellSetup }> = ({ setup }) => {
         </BrandBlock>
         <TopInfo>{info}</TopInfo>
         <span style={{ marginLeft: 'auto' }} />
-        <AccountMenu />
+        <AccountMenu onOpenLook={() => setLook(true)} />
       </Top>
       <Dim $open={menu} onClick={() => setMenu(false)} />
       <Side $narrow={narrow} $open={menu}>
@@ -720,18 +930,42 @@ const Layout: React.FC<{ setup: ShellSetup }> = ({ setup }) => {
                       <React.Fragment key={it.to}>
                         {it.group !== sec.items[k - 1]?.group &&
                           (it.group ? <SubHead $c={sec.c}>{it.group}</SubHead> : <SubGap />)}
-                        <Item
-                          to={it.to}
-                          end={it.end}
-                          $c={sec.c}
-                          className={
-                            it.also?.some((p) => loc.pathname.startsWith(p)) ? 'active' : undefined
-                          }
-                          title={narrow ? it.label : undefined}
-                        >
-                          <span className="ic">{I[it.icon]}</span>
-                          <span className="lbl">{it.label}</span>
-                        </Item>
+                        {it.href ? (
+                          <ExtItem href={it.href} $c={sec.c} title={it.label}>
+                            <span className="ic">{I[it.icon]}</span>
+                            <span className="lbl">{it.label}</span>
+                          </ExtItem>
+                        ) : (
+                          <Item
+                            to={it.to}
+                            end={it.end}
+                            $c={sec.c}
+                            className={
+                              it.also?.some((p) => loc.pathname.startsWith(p))
+                                ? 'active'
+                                : undefined
+                            }
+                            title={it.faceName || (narrow ? it.label : undefined)}
+                          >
+                            <span className="ic">
+                              {it.face ? (
+                                <img
+                                  src={it.face}
+                                  alt=""
+                                  style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    borderRadius: '50%',
+                                    objectFit: 'cover',
+                                  }}
+                                />
+                              ) : (
+                                I[it.icon]
+                              )}
+                            </span>
+                            <span className="lbl">{it.label}</span>
+                          </Item>
+                        )}
                       </React.Fragment>
                     ))}
                 </React.Fragment>

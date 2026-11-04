@@ -40,6 +40,8 @@ Every project starts on this UI and stays on it. Read docs/UI_GUIDELINES.md befo
 
 - **Client shell** (`client/src/`): `App.tsx`, `app_setup.tsx` (the menu), `auth/` (sign-in and the
   user), `ui/` (the component library and the shell), `pages/`.
+- **Look panel:** account menu > Look (admins). Every visual setting, saved per app, so each app
+  looks unique on the same patterns. Never remove it. Client `ui/look/`, server `theme.ts`, `fonts.ts`.
 - **Look:** uwidget's Glassomorphic skin (`client/src/skin.ts`, `client/src/ui/`), seeded from
   `server/seed` on the first start.
 - **Widget manager:** uwidget's, never a copy: `@widget_manager/...` resolves to

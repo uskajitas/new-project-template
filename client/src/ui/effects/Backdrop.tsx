@@ -41,7 +41,8 @@ const Vid = styled.video`
 const Tint = styled.div`
   position: absolute;
   inset: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       42% 38% at 12% 18%,
       rgba(var(--c-primary-rgb), calc(0.5 * var(--bd-tint))),
       transparent 70%
@@ -218,7 +219,8 @@ const BandVid = styled.video`
 const BandTint = styled.div`
   position: absolute;
   inset: 0;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       90deg,
       rgba(10, 12, 20, calc(0.95 * var(--band-vignette))) 0%,
       rgba(10, 12, 20, calc(0.6 * var(--band-vignette))) 45%,

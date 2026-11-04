@@ -58,6 +58,21 @@ export function applyTheme(t: ThemeDoc, target?: HTMLElement | null): void {
   }
   backdropVars('bd', t.backdrop, set);
   backdropVars('band', t.band, set);
+  const L = t.landing;
+  backdropVars('ld-hero', L.heroVideo, set);
+  backdropVars('ld-how', L.imageHow, set);
+  backdropVars('ld-agents', L.imageAgents, set);
+  backdropVars('ld-arch', L.imageArchitecture, set);
+  backdropVars('ld-rel', L.imageReliability, set);
+  set('ld-logo', L.logo.kind === 'image' && L.logo.url ? `url("${L.logo.url}")` : 'none');
+  set('ld-hero-h', `${L.heroHeight}px`);
+  set('ld-gap', `${L.sectionGap}px`);
+  set('ld-maxw', `${L.maxWidth}px`);
+  set('ld-veil', String(L.heroVeil));
+  set('ld-band-veil', String(L.bandVeil ?? 0.7));
+  set('ld-band-fade', `${L.bandFade ?? 140}px`);
+  set('ld-band-blend', L.bandBlend || 'screen');
+  set('ld-band-opacity', String(L.bandOpacity ?? 0.85));
   for (const [k, g] of Object.entries(t.glass)) glassVars(`g-${k}`, g, set);
   set('font-size', `${t.type.fontSize}px`);
   set('radius', `${t.type.radius}px`);
@@ -74,6 +89,9 @@ export function applyTheme(t: ThemeDoc, target?: HTMLElement | null): void {
   set('tip-size', `${t.tooltip.fontSize}rem`);
   set('tip-maxw', `${t.tooltip.maxWidth}px`);
   set('tip-pad', `${t.tooltip.padY}px ${t.tooltip.padX}px`);
+  set('grid-alpha', String(t.canvas.gridAlpha));
+  set('edge-alpha', String(t.canvas.edgeAlpha));
+  set('pulse-width', String(t.canvas.pulseWidth));
   const b = t.buttons;
   for (const k of ['primary', 'secondary', 'alt', 'danger'] as const) {
     const v = b[k];
@@ -95,4 +113,12 @@ export function applyTheme(t: ThemeDoc, target?: HTMLElement | null): void {
   set('btn-font-size', `${b.fontSize}rem`);
   set('btn-weight', String(b.weight));
   set('btn-transform', b.uppercase ? 'uppercase' : 'none');
+  const d = t.dashboard;
+  set('dash-hole', `rgba(255,255,255,${d.hole})`);
+  set('dash-line', `rgba(255,255,255,${d.line})`);
+  set('dash-grid', `rgba(255,255,255,${d.grid})`);
+  set('dash-label', `rgba(255,255,255,${d.label})`);
+  set('dash-zone-gap', `${d.zoneGap}px`);
+  set('dash-cell-gap', `${d.cellGap}px`);
+  set('dash-bar', `${Math.round(d.bar * 100)}%`);
 }

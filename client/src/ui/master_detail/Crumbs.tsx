@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 
 const CrumbBar = styled.div`
@@ -27,6 +27,8 @@ const CrumbBar = styled.div`
   }
 `;
 export const Crumbs: React.FC<{ path: { to?: string; label: string }[] }> = ({ path }) => {
+  const nav = useNavigate();
+  const up = [...path].reverse().find((p) => p.to);
   return (
     <CrumbBar>
       {path.map((p, i) => (

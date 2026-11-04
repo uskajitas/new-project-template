@@ -1,8 +1,10 @@
+import React from 'react';
 import styled from 'styled-components';
 import { glass, heading, mono, shadowed, tintedGlass } from './glass';
+import { Button } from './button';
 
 // Shared pieces for every screen. All colour, glass and type come from the
-// CSS variables set by look/apply.ts.
+// CSS variables set by look/apply.ts, so the Look panel tunes them live.
 
 export const PageTitle = styled.h1`
   margin: 0 0 6px;
@@ -108,6 +110,65 @@ export const ErrorLine = styled.div`
   margin: 8px 0;
 `;
 
+export const Note = styled.div`
+  color: var(--c-textDim);
+  font-size: 0.85rem;
+  padding: 10px 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+`;
+
+export const Pre = styled.pre`
+  margin: 0;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  ${mono}
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 320px;
+  overflow: auto;
+`;
+
+// One-time secret display with a copy button.
+const SecretBox = styled.div`
+  border: 1px solid rgba(var(--c-ok-rgb), 0.45);
+  background: rgba(var(--c-ok-rgb), 0.06);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 12px 0;
+`;
+export const CopyBox: React.FC<{ value: string; title?: string; hint?: string }> = ({
+  value,
+  title,
+  hint,
+}) => {
+  const [copied, setCopied] = React.useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* ignore */
+    }
+  };
+  return (
+    <SecretBox>
+      {title && <div style={{ fontWeight: 600, marginBottom: 6 }}>{title}</div>}
+      <Row $gap={8} $align="flex-start">
+        <Pre style={{ flex: 1, maxHeight: 160 }}>{value}</Pre>
+        <Button $variant="alt" $small onClick={copy}>
+          {copied ? 'Copied' : 'Copy'}
+        </Button>
+      </Row>
+      {hint && <div style={{ fontSize: '0.8rem', marginTop: 6, opacity: 0.85 }}>{hint}</div>}
+    </SecretBox>
+  );
+};
+
 export const errMsg = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 export const Pill = styled.span<{ $c: string }>`
@@ -121,4 +182,31 @@ export const Pill = styled.span<{ $c: string }>`
   background: ${({ $c }) => $c}33;
   box-shadow: inset 0 0 0 1px ${({ $c }) => $c};
   white-space: nowrap;
+`;
+export const Facts = styled.dl`
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  font-size: 0.82rem;
+  align-items: baseline;
+  dt {
+    color: rgba(235, 240, 255, 0.6);
+  }
+  dd {
+    margin: 0;
+    color: #fff;
+    ${mono} font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+  dd a {
+    color: rgb(var(--c-primary-rgb));
+    text-decoration: none;
+  }
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+    dt {
+      margin-top: 4px;
+    }
+  }
 `;

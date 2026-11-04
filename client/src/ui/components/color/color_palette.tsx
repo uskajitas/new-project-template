@@ -73,7 +73,8 @@ const Chip = styled.button<{ $colour: string; $on: boolean }>`
   border: 1px solid ${({ $on }) => ($on ? '#fff' : 'rgba(255, 255, 255, 0.22)')};
   box-shadow: ${({ $on }) => ($on ? '0 0 0 2px rgb(var(--c-primary-rgb))' : 'none')};
   background-color: #fff;
-  background-image: linear-gradient(45deg, #bbb 25%, transparent 25%),
+  background-image:
+    linear-gradient(45deg, #bbb 25%, transparent 25%),
     linear-gradient(-45deg, #bbb 25%, transparent 25%),
     linear-gradient(45deg, transparent 75%, #bbb 75%),
     linear-gradient(-45deg, transparent 75%, #bbb 75%);
