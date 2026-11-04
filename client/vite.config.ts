@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 // repo (C:/projects/uwidget here, F:/cloudflare/uwidget on the i7). Its files take React and
 // styled-components from here, one copy of each.
 const versions = fileURLToPath(new URL('../../uwidget/client/src/versions', import.meta.url));
-const uwidgetComponents = fileURLToPath(new URL('../../uwidget/client/src/skins/glassomorphic/components', import.meta.url));
+// The glass UI and the Look are uwidget's too (uwidget/docs/SHARED_SKIN.md): uhub holds no copy.
+const skin = fileURLToPath(new URL('../../uwidget/client/src/skins/glassomorphic', import.meta.url));
+const own = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 const widgetManager = fileURLToPath(
   new URL('../../uwidget/client/src/widget_manager', import.meta.url),
 );
@@ -28,15 +30,22 @@ export default defineConfig({
     ]),
   ],
   resolve: {
-    alias: { '@widget_manager': widgetManager, '@uwidget/versions': versions, '@uwidget/components': uwidgetComponents },
-    dedupe: ['react', 'react-dom', 'styled-components'],
+    alias: {
+      '@widget_manager': widgetManager,
+      '@uwidget/versions': versions,
+      '@skin': skin,
+      '@app/api': own('./src/api.ts'),
+      '@app/UserContext': own('./src/auth/UserContext.tsx'),
+      '@app/AuthContext': own('./src/auth/AuthContext.tsx'),
+    },
+    dedupe: ['react', 'react-dom', 'react-router-dom', 'styled-components', 'highlight.js'],
   },
   server: {
     port: __PROJECT_PORT_FRONTEND__,
     strictPort: true,
     host: 'localhost',
     allowedHosts: ['__PROJECT_DOMAIN__'],
-    fs: { allow: ['.', widgetManager, versions] },
+    fs: { allow: ['.', widgetManager, versions, skin] },
     proxy: {
       '/api': 'http://localhost:__PROJECT_PORT_BACKEND__',
     },

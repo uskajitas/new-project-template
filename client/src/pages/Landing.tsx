@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { glass } from '../ui/components/glass';
+import { glass } from '@skin/components/glass';
 
 // The public face: the look's own backdrop shows behind it (the landing scope of the look).
 

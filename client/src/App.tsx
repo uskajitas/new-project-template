@@ -4,10 +4,10 @@ import { AuthProvider } from './auth/AuthContext';
 import { UserProvider } from './auth/UserContext';
 import RequireAuth from './auth/RequireAuth';
 import RequireAdmin from './auth/RequireAdmin';
-import Layout from './ui/shell/Layout';
-import { Backdrop } from './ui/effects/Backdrop';
-import { TooltipLayer } from './ui/tooltips/TooltipLayer';
-import { ThemeDocProvider as LookProvider } from './ui/look/ThemeContext';
+import Layout from '@skin/shell/Layout';
+import { Backdrop } from '@skin/effects/Backdrop';
+import { TooltipLayer } from '@skin/tooltips/TooltipLayer';
+import { ThemeDocProvider as LookProvider } from '@skin/look/ThemeContext';
 import { appShell } from './app_setup';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
@@ -17,7 +17,7 @@ import { appSkin } from './skin';
 
 const Users = lazy(() => import('./pages/Users'));
 const Profile = lazy(() => import('./pages/Profile'));
-const SourceCode = lazy(() => import('./pages/docs/SourceCode'));
+const SourceCode = lazy(() => import('@skin/code/SourceCode'));
 
 const App: React.FC = () => {
   return (

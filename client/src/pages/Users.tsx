@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { AppUser, Role } from '../auth/UserContext';
-import { FilterBar, matches } from '../ui/master_detail/FilterBar';
-import { Table, TableWrap } from '../ui/master_detail/Table';
+import { FilterBar, matches } from '@skin/master_detail/FilterBar';
+import { Table, TableWrap } from '@skin/master_detail/Table';
 import { timeAgo } from '../ui/time/time';
-import { Button } from '../ui/components/button';
-import { confirmDialog } from '../ui/components/confirm';
-import { Dropdown } from '../ui/components/dropdown';
-import { Field, Input } from '../ui/components/field';
-import { Modal } from '../ui/components/modal';
-import { Badge, ErrorLine, PageSub, PageTitle } from '../ui/components/primitives';
+import { Button } from '@skin/components/button';
+import { confirmDialog } from '@skin/components/confirm';
+import { Dropdown } from '@skin/components/dropdown';
+import { Field, Input } from '@skin/components/field';
+import { Modal } from '@skin/components/modal';
+import { Badge, ErrorLine, PageSub, PageTitle } from '@skin/components/primitives';
 
 // Who may sign in, and as what: a master list in the look's own components.
 

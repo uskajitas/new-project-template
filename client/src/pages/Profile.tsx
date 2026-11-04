@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAppUser } from '../auth/UserContext';
-import { Card, CardTitle, PageTitle } from '../ui/components/primitives';
+import { Card, CardTitle, PageTitle } from '@skin/components/primitives';
 
 /** The signed-in user, as the account menu's Profile shows it. */
 const Profile: React.FC = () => {

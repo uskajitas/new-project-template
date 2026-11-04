@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import styled from 'styled-components';
-import { ICONS } from '../icons/icons';
+import { ICONS } from '@skin/icons/icons';
 
 // A conceptual map as a tree that opens and closes. Each strategy that broke the problem down is a
 // column: a dot shows it found that part. Picking a strategy dims the parts it did not find.

@@ -42,8 +42,17 @@
       "@uwidget/versions/*": [
         "../../uwidget/client/src/versions/*"
       ],
-      "@uwidget/components/*": [
-        "../../uwidget/client/src/skins/glassomorphic/components/*"
+      "@skin/*": [
+        "../../uwidget/client/src/skins/glassomorphic/*"
+      ],
+      "@app/api": [
+        "./src/api.ts"
+      ],
+      "@app/UserContext": [
+        "./src/auth/UserContext.tsx"
+      ],
+      "@app/AuthContext": [
+        "./src/auth/AuthContext.tsx"
       ]
     }
   },

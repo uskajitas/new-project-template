@@ -1,16 +1,16 @@
 import type { WmSkin } from '@widget_manager/skin/contract';
-import { Button } from './ui/components/button';
-import { confirmDialog } from './ui/components/confirm';
-import { Check } from './ui/components/controls';
-import { Dropdown } from './ui/components/dropdown';
-import { EasyColor } from './ui/components/easy_color';
-import { EasyNumber } from './ui/components/easy_number';
-import { Field, Input, Textarea } from './ui/components/field';
-import { glass } from './ui/components/glass';
-import { Modal } from './ui/components/modal';
-import { Pager } from './ui/components/pager';
-import { Popover } from './ui/components/popover';
-import { Card, PageTitle } from './ui/components/primitives';
+import { Button } from '@skin/components/button';
+import { confirmDialog } from '@skin/components/confirm';
+import { Check } from '@skin/components/controls';
+import { Dropdown } from '@skin/components/dropdown';
+import { EasyColor } from '@skin/components/easy_color';
+import { EasyNumber } from '@skin/components/easy_number';
+import { Field, Input, Textarea } from '@skin/components/field';
+import { glass } from '@skin/components/glass';
+import { Modal } from '@skin/components/modal';
+import { Pager } from '@skin/components/pager';
+import { Popover } from '@skin/components/popover';
+import { Card, PageTitle } from '@skin/components/primitives';
 
 // __PROJECT_NAME__'s skin, as the widget manager sees it: Glassomorphic, made of __PROJECT_NAME__'s own glass
 // components (src/ui). App.tsx hands it in with <SkinProvider>.

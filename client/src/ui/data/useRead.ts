@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { errMsg } from '../components/primitives';
+import { errMsg } from '@skin/components/primitives';
 
 /** A repository read for the part of the page that needs it (docs/REPOSITORY.md): read again when
  *  `key` changes or on `reload`; `null` reads nothing. */

@@ -1,4 +1,4 @@
-import type { ShellSetup } from './ui/shell/Layout';
+import type { ShellSetup } from '@skin/shell/Layout';
 import { VersionPills } from '@uwidget/versions/version_pills';
 
 // __PROJECT_NAME__'s menu and top bar. Add a section here for each part of the app.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api';
-import { errMsg } from '../components/primitives';
+import { errMsg } from '@skin/components/primitives';
 
 /** Loads one address when the part of the page that needs it appears (a tab loads only when opened); `reload` asks again. */
 export function useApi<T>(path: string | null): {
