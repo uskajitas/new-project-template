@@ -1,32 +1,83 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { UserProvider } from './context/UserContext';
-import RequireAuth from './components/RequireAuth';
-import RequireAdmin from './components/RequireAdmin';
-import Layout from './components/Layout';
+import { AuthProvider } from './auth/AuthContext';
+import { UserProvider } from './auth/UserContext';
+import RequireAuth from './auth/RequireAuth';
+import RequireAdmin from './auth/RequireAdmin';
+import Layout from './ui/shell/Layout';
+import { Backdrop } from './ui/effects/Backdrop';
+import { TooltipLayer } from './ui/tooltips/TooltipLayer';
+import { ThemeDocProvider as LookProvider } from './ui/look/ThemeContext';
+import { appShell } from './app_setup';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Users from './pages/Users';
-import { usePageView } from './usePageView';
+import Home from './pages/Home';
+import { SkinProvider } from '@widget_manager/widget_manager';
+import { appSkin } from './skin';
+
+const Users = lazy(() => import('./pages/Users'));
+const Profile = lazy(() => import('./pages/Profile'));
+const SourceCode = lazy(() => import('./pages/docs/SourceCode'));
 
 const App: React.FC = () => {
-  usePageView();
   return (
-  <AuthProvider>
-    <UserProvider>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login />} />
-        <Route element={<RequireAuth><Layout /></RequireAuth>}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/users" element={<RequireAdmin><Users /></RequireAdmin>} />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </UserProvider>
-  </AuthProvider>
+    <SkinProvider skin={appSkin}>
+      <AuthProvider>
+        <TooltipLayer />
+        <UserProvider>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <LookProvider scope="landing">
+                  <Backdrop />
+                  <Landing />
+                </LookProvider>
+              }
+            />
+            <Route
+              path="/login"
+              element={
+                <>
+                  <Backdrop />
+                  <Login />
+                </>
+              }
+            />
+            <Route
+              element={
+                <RequireAuth>
+                  <Backdrop />
+                  <Layout setup={appShell} />
+                </RequireAuth>
+              }
+            >
+              <Route
+                path="/source-code/:tab?"
+                element={
+                  <Suspense fallback={null}>
+                    <SourceCode />
+                  </Suspense>
+                }
+              />
+              <Route path="/home" element={<Home />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route
+                path="/users"
+                element={
+                  <RequireAdmin>
+                    <Suspense fallback={null}>
+                      <Users />
+                    </Suspense>
+                  </RequireAdmin>
+                }
+              />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </UserProvider>
+      </AuthProvider>
+    </SkinProvider>
   );
 };
 

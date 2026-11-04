@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import styled from 'styled-components';
-import { useAuth } from '../context/AuthContext';
-import { useAppUser } from '../context/UserContext';
+import { useAuth } from '../auth/AuthContext';
+import { useAppUser } from '../auth/UserContext';
 
 const Wrap = styled.div`
   min-height: 100vh;
@@ -42,7 +42,10 @@ const Btn = styled.button`
   border-radius: ${({ theme }) => theme.radius};
   font-weight: 600;
   cursor: pointer;
-  &:hover { background: ${({ theme }) => theme.colors.primary}; color: white; }
+  &:hover {
+    background: ${({ theme }) => theme.colors.primary};
+    color: white;
+  }
 `;
 
 const Err = styled.div`
@@ -61,15 +64,18 @@ const Login: React.FC = () => {
   const [params] = useSearchParams();
   const nav = useNavigate();
 
+  const location = useLocation();
+  // Back to the page that asked for sign-in, or home.
+  const from = (location.state as { from?: string } | null)?.from || '/home';
   useEffect(() => {
-    if (isAuthenticated && user) nav('/dashboard', { replace: true });
-  }, [isAuthenticated, user, nav]);
+    if (isAuthenticated && user) nav(from, { replace: true });
+  }, [isAuthenticated, user, nav, from]);
 
   return (
     <Wrap>
       <Card>
         <H>Welcome</H>
-        <Sub>Sign in to continue to __PROJECT_DISPLAY__.</Sub>
+        <Sub>Sign in to continue to __PROJECT_NAME__.</Sub>
         {params.get('denied') === '1' && (
           <Err>This email is not authorised. Ask an admin for access.</Err>
         )}

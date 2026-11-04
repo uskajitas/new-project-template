@@ -1,0 +1,278 @@
+{
+  "band": {
+    "blur": 0,
+    "posX": 50,
+    "posY": 30,
+    "tint": 0.49,
+    "media": {
+      "url": "/api/assets/asset_75706970650b0002.webp",
+      "kind": "image"
+    },
+    "scale": 1,
+    "contrast": 1.15,
+    "position": "center 30%",
+    "vignette": 1,
+    "brightness": 0.8,
+    "saturation": 0.96
+  },
+  "type": {
+    "radius": 12,
+    "fontSize": 14,
+    "textShadow": 0.6
+  },
+  "fonts": {
+    "body": "Expletus Sans",
+    "mono": "Chivo Mono",
+    "heading": "Nova Square",
+    "headingWeight": 500,
+    "headingTracking": 0,
+    "uppercaseHeaders": true
+  },
+  "glass": {
+    "card": {
+      "blur": 15,
+      "dark": 0.52,
+      "sheen": 0.1,
+      "border": 0.08,
+      "radius": 14,
+      "opacity": 0.07,
+      "saturation": 1.2
+    },
+    "feed": {
+      "blur": 26,
+      "dark": 0.22,
+      "sheen": 0.15,
+      "border": 0.22,
+      "radius": 0,
+      "opacity": 0.1,
+      "saturation": 1.7
+    },
+    "icon": {
+      "blur": 8,
+      "dark": 0.12,
+      "sheen": 0.48,
+      "border": 0.45,
+      "radius": 8,
+      "opacity": 0.02,
+      "saturation": 1.55
+    },
+    "badge": {
+      "blur": 11,
+      "dark": 0.74,
+      "sheen": 0.38,
+      "border": 0.45,
+      "radius": 28,
+      "opacity": 0.05,
+      "saturation": 2.24
+    },
+    "input": {
+      "blur": 22,
+      "dark": 0.48,
+      "sheen": 0.2,
+      "border": 0.18,
+      "radius": 10,
+      "opacity": 0.02,
+      "saturation": 1.4
+    },
+    "panel": {
+      "blur": 26,
+      "dark": 0.55,
+      "sheen": 0.25,
+      "border": 0.26,
+      "radius": 14,
+      "opacity": 0.1,
+      "saturation": 1.6
+    },
+    "button": {
+      "blur": 14,
+      "dark": 0.14,
+      "sheen": 0.36,
+      "border": 0.11,
+      "radius": 10,
+      "opacity": 0.15,
+      "saturation": 2.19
+    },
+    "topbar": {
+      "blur": 18,
+      "dark": 0.23,
+      "sheen": 0,
+      "border": 0.13,
+      "radius": 0,
+      "opacity": 0.06,
+      "saturation": 1.37
+    },
+    "widget": {
+      "blur": 26,
+      "dark": 0.26,
+      "sheen": 0.55,
+      "border": 0.32,
+      "radius": 16,
+      "opacity": 0.16,
+      "saturation": 1.8
+    },
+    "sidebar": {
+      "blur": 11,
+      "dark": 0.13,
+      "sheen": 0.3,
+      "border": 0.1,
+      "radius": 0,
+      "opacity": 0.04,
+      "saturation": 2.14
+    },
+    "tooltip": {
+      "blur": 16,
+      "dark": 0.62,
+      "sheen": 0.21,
+      "border": 0.07,
+      "radius": 10,
+      "opacity": 0.14,
+      "saturation": 2.03
+    },
+    "dropdown": {
+      "blur": 13,
+      "dark": 0.67,
+      "sheen": 0.2,
+      "border": 0.24,
+      "radius": 12,
+      "opacity": 0.11,
+      "saturation": 1.6
+    }
+  },
+  "canvas": {
+    "edgeAlpha": 0.24,
+    "gridAlpha": 0.17,
+    "pulseWidth": 3
+  },
+  "colours": {
+    "bg": "#0b0d12",
+    "ok": "#5fd3a5",
+    "info": "#2fd0e8",
+    "node": "#7cc08a",
+    "pink": "#c9408f",
+    "text": "#eef0f6",
+    "warn": "#fbbf24",
+    "fleet": "#8cb4ff",
+    "danger": "#bf4f68",
+    "primary": "#6fa3e8",
+    "project": "#3a8fe0",
+    "textDim": "#9aa3b8"
+  },
+  "landing": {
+    "logo": {
+      "url": "/mark.png",
+      "kind": "image"
+    },
+    "bandFade": 140,
+    "bandVeil": 0.7,
+    "heroVeil": 0.45,
+    "imageHow": {
+      "blur": 0,
+      "posX": 50,
+      "posY": 50,
+      "tint": 0,
+      "media": {
+        "url": "",
+        "kind": "none"
+      },
+      "scale": 1,
+      "contrast": 1,
+      "position": "center",
+      "vignette": 0.2,
+      "brightness": 1,
+      "saturation": 1
+    },
+    "maxWidth": 1200,
+    "bandBlend": "screen",
+    "heroVideo": {
+      "blur": 0,
+      "posX": 50,
+      "posY": 50,
+      "tint": 0.2,
+      "media": {
+        "url": "",
+        "kind": "none"
+      },
+      "scale": 1,
+      "contrast": 1.05,
+      "position": "center",
+      "vignette": 0.6,
+      "brightness": 0.7,
+      "saturation": 1.1
+    },
+    "heroHeight": 520,
+    "sectionGap": 96,
+    "bandOpacity": 0.85,
+    "imageAgents": {
+      "blur": 0,
+      "posX": 50,
+      "posY": 50,
+      "tint": 0.3,
+      "media": {
+        "url": "",
+        "kind": "none"
+      },
+      "scale": 1,
+      "contrast": 1.05,
+      "position": "center",
+      "vignette": 0.7,
+      "brightness": 0.6,
+      "saturation": 1
+    },
+    "imageReliability": {
+      "blur": 0,
+      "posX": 50,
+      "posY": 50,
+      "tint": 0.3,
+      "media": {
+        "url": "",
+        "kind": "none"
+      },
+      "scale": 1,
+      "contrast": 1.05,
+      "position": "center",
+      "vignette": 0.7,
+      "brightness": 0.6,
+      "saturation": 1
+    },
+    "imageArchitecture": {
+      "blur": 0,
+      "posX": 50,
+      "posY": 50,
+      "tint": 0.3,
+      "media": {
+        "url": "",
+        "kind": "none"
+      },
+      "scale": 1,
+      "contrast": 1.05,
+      "position": "center",
+      "vignette": 0.7,
+      "brightness": 0.6,
+      "saturation": 1
+    }
+  },
+  "tooltip": {
+    "padX": 10,
+    "padY": 6,
+    "delayMs": 350,
+    "fontSize": 0.76,
+    "maxWidth": 320
+  },
+  "version": 1,
+  "backdrop": {
+    "blur": 6,
+    "posX": 50,
+    "posY": 40,
+    "tint": 0.22,
+    "media": {
+      "url": "/api/assets/asset_75706970650b0001.webp",
+      "kind": "image"
+    },
+    "scale": 1.1,
+    "contrast": 1.2,
+    "position": "center",
+    "vignette": 1,
+    "brightness": 0.5,
+    "saturation": 1.05
+  }
+}

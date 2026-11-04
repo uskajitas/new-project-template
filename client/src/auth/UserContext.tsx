@@ -1,17 +1,19 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useAuth } from './AuthContext';
-import { api, setCurrentEmail } from '../api';
+import { api } from '../api';
 
 export type Role = 'admin' | 'pro' | 'guest';
 
+/** A user row, as the server answers it. */
 export interface AppUser {
   email: string;
   name: string;
+  /** The name shown in the account menu, when the user picked one. */
+  nickname?: string;
   picture: string;
   role: Role;
-  approved: boolean;
   createdAt: string;
-  lastLoginAt: string;
+  lastLoginAt: string | null;
 }
 
 interface UserCtx {
@@ -27,17 +29,22 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { firebaseUser, isAuthenticated } = useAuth();
   const [user, setUser] = useState<AppUser | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  // The email the server last answered for: until it answers for the signed-in user, the user is
+  // still loading, so a guard never takes "not checked yet" for "not allowed".
+  const [checkedFor, setCheckedFor] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!firebaseUser?.email) { setUser(null); setCurrentEmail(null); return; }
-    setCurrentEmail(firebaseUser.email);
+    if (!firebaseUser?.email) {
+      setUser(null);
+      return;
+    }
     setIsLoading(true);
     try {
-      // upsert on the server, get back the canonical user row
+      // Upserts on the server and answers the user's row.
       const u = await api.post<AppUser>('/api/auth/login', {
-        email:   firebaseUser.email,
-        name:    firebaseUser.displayName || '',
-        picture: firebaseUser.photoURL    || '',
+        email: firebaseUser.email,
+        name: firebaseUser.displayName || '',
+        picture: firebaseUser.photoURL || '',
       });
       setUser(u);
     } catch (e) {
@@ -45,16 +52,24 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(null);
     } finally {
       setIsLoading(false);
+      setCheckedFor(firebaseUser.email);
     }
   }, [firebaseUser?.email, firebaseUser?.displayName, firebaseUser?.photoURL]);
 
   useEffect(() => {
     if (isAuthenticated) refresh();
-    else { setUser(null); setCurrentEmail(null); }
+    else setUser(null);
   }, [isAuthenticated, refresh]);
 
   return (
-    <Ctx.Provider value={{ user, isLoading, isAdmin: user?.role === 'admin', refresh }}>
+    <Ctx.Provider
+      value={{
+        user,
+        isLoading: isLoading || (isAuthenticated && checkedFor !== (firebaseUser?.email ?? null)),
+        isAdmin: user?.role === 'admin',
+        refresh,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );

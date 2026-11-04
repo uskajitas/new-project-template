@@ -33,3 +33,27 @@ you did not personally write and push. If a sync refuses because of local
 changes, `git stash` them — a stash can be recovered, a reset cannot.
 
 The work is not saved when it runs. It is saved when it is on the remote.
+
+## THE LOOK: GLASSOMORPHIC, THE SAME AS UWIDGET AND UPIPELINE
+
+Every project starts on this UI and stays on it. Read docs/UI_GUIDELINES.md before UI work.
+
+- **Client shell** (`client/src/`): `App.tsx`, `app_setup.tsx` (the menu), `auth/` (sign-in and the
+  user), `ui/` (the component library and the shell), `pages/`.
+- **Look:** uwidget's Glassomorphic skin (`client/src/skin.ts`, `client/src/ui/`), seeded from
+  `server/seed` on the first start.
+- **Widget manager:** uwidget's, never a copy: `@widget_manager/...` resolves to
+  `../uwidget/client/src/widget_manager` (uwidget checked out beside this repo).
+- Code is Prettier-formatted (`.prettierrc.json`, width 100).
+
+## STOP REINVENTING — Juan's rule, every repo, every agent
+
+Every UI component is already settled. Before writing any component, control, picker, modal, tabs,
+canvas or hook, search the repo (and its skin folder) for the one that exists and import it.
+Never copy one into a new folder, never write "a quick one". If you think none exists, ask Juan
+which to use before writing a line.
+
+- Colour: the settled EasyColor picker of the app's skin. Never a new picker, never `<input type=color>`.
+- Modals: the skin's Modal. Fixed width AND height; content scrolls inside; it never changes size.
+- Pan / zoom / fit surfaces: the widget manager's InfiniteBoard. Never a hand-written canvas.
+- Tabs, buttons, checks, ranges, dropdowns, popovers, confirms: the skin's components.

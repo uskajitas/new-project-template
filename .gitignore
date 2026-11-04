@@ -6,3 +6,9 @@ dist
 .DS_Store
 .vscode
 .idea
+
+# Build output next to the source, and uploaded files
+client/vite.config.js
+client/vite.config.d.ts
+*.tsbuildinfo
+server/uploads/

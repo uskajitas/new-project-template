@@ -1,178 +1,158 @@
 import React, { useEffect, useState } from 'react';
-import styled from 'styled-components';
 import { api } from '../api';
-import type { AppUser, Role } from '../context/UserContext';
+import type { AppUser, Role } from '../auth/UserContext';
+import { FilterBar, matches } from '../ui/master_detail/FilterBar';
+import { Table, TableWrap } from '../ui/master_detail/Table';
+import { timeAgo } from '../ui/time/time';
+import { Button } from '../ui/components/button';
+import { confirmDialog } from '../ui/components/confirm';
+import { Dropdown } from '../ui/components/dropdown';
+import { Field, Input } from '../ui/components/field';
+import { Modal } from '../ui/components/modal';
+import { Badge, ErrorLine, PageSub, PageTitle } from '../ui/components/primitives';
 
-const H = styled.h1`
-  margin: 0 0 8px;
-  font-size: 1.7rem;
-`;
+// Who may sign in, and as what: a master list in the look's own components.
 
-const Sub = styled.p`
-  color: ${({ theme }) => theme.colors.textDim};
-  margin: 0 0 24px;
-`;
-
-const Table = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-  background: ${({ theme }) => theme.colors.surface};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radius};
-  overflow: hidden;
-  th, td {
-    text-align: left;
-    padding: 10px 14px;
-    border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-    font-size: 0.92rem;
-  }
-  th {
-    background: ${({ theme }) => theme.colors.bg};
-    color: ${({ theme }) => theme.colors.textDim};
-    font-weight: 600;
-    font-size: 0.82rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  tr:last-child td { border-bottom: none; }
-`;
-
-const Select = styled.select`
-  background: ${({ theme }) => theme.colors.bg};
-  color: ${({ theme }) => theme.colors.text};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radius};
-  padding: 4px 8px;
-`;
-
-const DangerBtn = styled.button`
-  background: transparent;
-  border: 1px solid ${({ theme }) => theme.colors.danger};
-  color: ${({ theme }) => theme.colors.danger};
-  border-radius: ${({ theme }) => theme.radius};
-  padding: 4px 10px;
-  cursor: pointer;
-  &:hover { background: ${({ theme }) => theme.colors.danger}; color: white; }
-`;
-
-const AddRow = styled.div`
-  display: flex;
-  gap: 8px;
-  margin: 16px 0 24px;
-`;
-
-const Input = styled.input`
-  flex: 1;
-  background: ${({ theme }) => theme.colors.surface};
-  color: ${({ theme }) => theme.colors.text};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radius};
-  padding: 8px 12px;
-`;
-
-const PrimaryBtn = styled.button`
-  background: ${({ theme }) => theme.colors.primary};
-  color: white;
-  border: 0;
-  border-radius: ${({ theme }) => theme.radius};
-  padding: 8px 16px;
-  cursor: pointer;
-  font-weight: 600;
-  &:hover { background: ${({ theme }) => theme.colors.primaryHover}; }
-`;
+const ROLES: { value: Role; label: string }[] = [
+  { value: 'admin', label: 'admin' },
+  { value: 'pro', label: 'pro' },
+  { value: 'guest', label: 'guest' },
+];
+const ROLE_COLOUR: Record<Role, string> = { admin: '#f472b6', pro: '#22d3ee', guest: '#9aa3b8' };
 
 const Users: React.FC = () => {
   const [users, setUsers] = useState<AppUser[]>([]);
+  const [query, setQuery] = useState('');
+  const [adding, setAdding] = useState(false);
   const [email, setEmail] = useState('');
-  const [role, setRole]   = useState<Role>('guest');
-  const [busy, setBusy]   = useState(false);
+  const [role, setRole] = useState<Role>('guest');
+  const [error, setError] = useState('');
 
-  async function load() {
-    const list = await api.get<AppUser[]>('/api/users');
-    setUsers(list);
-  }
+  const load = () =>
+    api
+      .get<AppUser[]>('/api/users')
+      .then(setUsers)
+      .catch((cause) => setError((cause as Error).message));
+  useEffect(() => {
+    load();
+  }, []);
 
-  useEffect(() => { load().catch(console.error); }, []);
-
-  async function setUserRole(em: string, r: Role) {
-    setBusy(true);
+  const run = async (fn: () => Promise<unknown>) => {
+    setError('');
     try {
-      await api.put(`/api/users/${encodeURIComponent(em)}`, { role: r });
+      await fn();
       await load();
-    } finally { setBusy(false); }
-  }
-
-  async function addUser() {
-    if (!email.trim()) return;
-    setBusy(true);
-    try {
+    } catch (cause) {
+      setError((cause as Error).message);
+    }
+  };
+  const setUserRole = (address: string, next: Role) =>
+    run(() => api.put(`/api/users/${encodeURIComponent(address)}`, { role: next }));
+  const addUser = () =>
+    run(async () => {
       await api.post('/api/users', { email: email.trim().toLowerCase(), role });
       setEmail('');
       setRole('guest');
-      await load();
-    } finally { setBusy(false); }
-  }
+      setAdding(false);
+    });
+  const removeUser = async (address: string) => {
+    if (await confirmDialog({ title: `Remove ${address}?`, ok: 'Remove', danger: true }))
+      run(() => api.del(`/api/users/${encodeURIComponent(address)}`));
+  };
 
-  async function removeUser(em: string) {
-    if (!confirm(`Remove ${em}?`)) return;
-    setBusy(true);
-    try {
-      await api.del(`/api/users/${encodeURIComponent(em)}`);
-      await load();
-    } finally { setBusy(false); }
-  }
-
+  const shown = users.filter((user) => matches(query, user.email, user.name, user.role));
   return (
     <>
-      <H>Users</H>
-      <Sub>Add or remove users and change their roles. Roles: admin / pro / guest.</Sub>
-
-      <AddRow>
-        <Input
-          placeholder="user@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-          <option value="guest">guest</option>
-          <option value="pro">pro</option>
-          <option value="admin">admin</option>
-        </Select>
-        <PrimaryBtn disabled={busy} onClick={addUser}>Add user</PrimaryBtn>
-      </AddRow>
-
-      <Table>
-        <thead>
-          <tr>
-            <th>Email</th>
-            <th>Name</th>
-            <th>Role</th>
-            <th>Last login</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((u) => (
-            <tr key={u.email}>
-              <td>{u.email}</td>
-              <td>{u.name || '—'}</td>
-              <td>
-                <Select
-                  value={u.role}
-                  disabled={busy}
-                  onChange={(e) => setUserRole(u.email, e.target.value as Role)}
-                >
-                  <option value="guest">guest</option>
-                  <option value="pro">pro</option>
-                  <option value="admin">admin</option>
-                </Select>
-              </td>
-              <td>{u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—'}</td>
-              <td><DangerBtn disabled={busy} onClick={() => removeUser(u.email)}>Remove</DangerBtn></td>
+      <PageTitle>Users</PageTitle>
+      {error && <ErrorLine>{error}</ErrorLine>}
+      <FilterBar entity="user" query={query} onQuery={setQuery} onAdd={() => setAdding(true)} />
+      <TableWrap>
+        <Table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Last sign-in</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {shown.map((user) => (
+              <tr key={user.email}>
+                <td className="mono">{user.email}</td>
+                <td>{user.name || <span style={{ color: 'var(--c-textDim)' }}>—</span>}</td>
+                <td>
+                  <Dropdown
+                    variant="compact"
+                    value={user.role}
+                    accent={ROLE_COLOUR[user.role]}
+                    onChange={(next) => setUserRole(user.email, next as Role)}
+                    options={ROLES}
+                  />
+                </td>
+                <td
+                  className="dim"
+                  data-tip={user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : ''}
+                >
+                  {user.lastLoginAt ? timeAgo(user.lastLoginAt) : '—'}
+                </td>
+                <td style={{ textAlign: 'right' }}>
+                  <Button $small $variant="danger" onClick={() => removeUser(user.email)}>
+                    Remove
+                  </Button>
+                </td>
+              </tr>
+            ))}
+            {!shown.length && (
+              <tr>
+                <td colSpan={5} className="dim">
+                  {users.length ? 'No user matches the search.' : 'No users yet.'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </Table>
+      </TableWrap>
+      <PageSub style={{ marginTop: 10 }}>
+        <Badge $tone="info">{users.length}</Badge> users
+      </PageSub>
+      <Modal open={adding} onClose={() => setAdding(false)} title="Add user">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (email.trim()) addUser();
+          }}
+          style={{ display: 'grid', gap: 14 }}
+        >
+          <Field label="Email">
+            <Input
+              autoFocus
+              type="email"
+              placeholder="user@example.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </Field>
+          <Field label="Role">
+            <Dropdown
+              variant="block"
+              fullWidth
+              value={role}
+              onChange={(next) => setRole(next as Role)}
+              options={ROLES}
+            />
+          </Field>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <Button type="button" onClick={() => setAdding(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" $variant="primary" disabled={!email.trim()}>
+              Add user
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </>
   );
 };

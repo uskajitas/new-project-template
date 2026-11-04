@@ -28,8 +28,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     firebaseUser,
     isAuthenticated: !!firebaseUser,
     isLoading,
-    signIn: async () => { await signInWithGoogle(); },
-    signOut: async () => { await signOutUser(); },
+    signIn: async () => {
+      await signInWithGoogle();
+    },
+    signOut: async () => {
+      await signOutUser();
+    },
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
