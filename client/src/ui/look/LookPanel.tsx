@@ -132,7 +132,7 @@ export const LookEditor: React.FC = () => {
   // Sliders preview on every tick and save (debounced) on the same tick;
   // the theme store coalesces the network writes.
   const put = (path: string, value: any) => save(set(theme, path, value));
-  const live = (path: string, value: any) => preview(set(theme, path, value));
+  const live = put;
 
   return (
     <>
