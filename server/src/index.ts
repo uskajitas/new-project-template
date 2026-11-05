@@ -7,7 +7,7 @@ import cors from 'cors';
 import { initDb } from './db';
 import usersApi from './usersApi';
 import trackingApi from './trackingApi';
-import { accessGate } from './accessGate';
+import { accessGate } from './login/accessGate';
 import { requireUser } from './auth';
 import { versionRoute } from './version';
 import { sourceDir, sourceFile, sourceFind, sourceParts, sourceStats } from './source';

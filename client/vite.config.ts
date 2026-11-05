@@ -4,6 +4,9 @@ import { existsSync } from 'node:fs';
 import { versionsPlugin } from '../../uwidget/client/src/versions/read_versions.mjs';
 import { fileURLToPath } from 'node:url';
 
+// Login is uwidget's, never a copy (uwidget/docs/LOGIN.md).
+const login = fileURLToPath(new URL('../../uwidget/client/src/login', import.meta.url));
+
 // __PROJECT_NAME__ — frontend dev server.
 // Proxies /api/* to the backend so the client never hardcodes a base URL.
 // The widget manager is uwidget's, never a copy: `@widget_manager` is uwidget's checkout beside this
@@ -31,6 +34,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      '@login': login,
       '@widget_manager': widgetManager,
       '@uwidget/versions': versions,
       '@skin': skin,
@@ -38,14 +42,14 @@ export default defineConfig({
       '@app/UserContext': own('./src/auth/UserContext.tsx'),
       '@app/AuthContext': own('./src/auth/AuthContext.tsx'),
     },
-    dedupe: ['react', 'react-dom', 'react-router-dom', 'styled-components', 'highlight.js'],
+    dedupe: ['firebase', 'react', 'react-dom', 'react-router-dom', 'styled-components', 'highlight.js'],
   },
   server: {
     port: __PROJECT_PORT_FRONTEND__,
     strictPort: true,
     host: 'localhost',
     allowedHosts: ['__PROJECT_DOMAIN__'],
-    fs: { allow: ['.', widgetManager, versions, skin] },
+    fs: { allow: [login, '.', widgetManager, versions, skin] },
     proxy: {
       '/api': 'http://localhost:__PROJECT_PORT_BACKEND__',
     },
