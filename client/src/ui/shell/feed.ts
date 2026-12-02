@@ -1,5 +1,4 @@
 import { idToken, wsUrl } from '../../api';
-import { perf } from '@widget_manager/utils/perf';
 /** What the server pushes (server/src/bus.ts). */
 export type Frame =
   | { kind: 'pipeline'; pipelineId: string }
@@ -37,7 +36,6 @@ async function connect() {
       return;
     }
     if (!f) return;
-    perf.countFrame(f.kind);
     for (const s of subs) {
       try {
         s(f);

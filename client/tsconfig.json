@@ -22,9 +22,6 @@
     "baseUrl": ".",
     "paths": {
       "@login/*": ["../../uwidget/client/src/login/*"],
-      "@widget_manager/*": [
-        "../../uwidget/client/src/widget_manager/*"
-      ],
       "react": [
         "./node_modules/@types/react"
       ],

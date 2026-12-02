@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { existsSync } from 'node:fs';
 import { versionsPlugin } from '../../uwidget/client/src/versions/read_versions.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -9,20 +8,10 @@ const login = fileURLToPath(new URL('../../uwidget/client/src/login', import.met
 
 // __PROJECT_NAME__ — frontend dev server.
 // Proxies /api/* to the backend so the client never hardcodes a base URL.
-// The widget manager is uwidget's, never a copy: `@widget_manager` is uwidget's checkout beside this
-// repo (C:/projects/uwidget here, F:/cloudflare/uwidget on the i7). Its files take React and
-// styled-components from here, one copy of each.
 const versions = fileURLToPath(new URL('../../uwidget/client/src/versions', import.meta.url));
 // The glass UI and the Look are uwidget's too (uwidget/docs/SHARED_SKIN.md): uhub holds no copy.
 const skin = fileURLToPath(new URL('../../uwidget/client/src/skins/glassomorphic', import.meta.url));
 const own = (file: string) => fileURLToPath(new URL(file, import.meta.url));
-const widgetManager = fileURLToPath(
-  new URL('../../uwidget/client/src/widget_manager', import.meta.url),
-);
-if (!existsSync(widgetManager))
-  throw new Error(
-    `The widget manager is uwidget's: check out uskajitas/uwidget beside __PROJECT_NAME__ (${widgetManager})`,
-  );
 
 export default defineConfig({
   // Versions for the top bar (uwidget's shared versions piece).
@@ -35,7 +24,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@login': login,
-      '@widget_manager': widgetManager,
       '@uwidget/versions': versions,
       '@skin': skin,
       '@app/api': own('./src/api.ts'),
@@ -49,7 +37,7 @@ export default defineConfig({
     strictPort: true,
     host: 'localhost',
     allowedHosts: ['__PROJECT_DOMAIN__'],
-    fs: { allow: [login, '.', widgetManager, versions, skin] },
+    fs: { allow: [login, '.', versions, skin] },
     proxy: {
       '/api': 'http://localhost:__PROJECT_PORT_BACKEND__',
     },

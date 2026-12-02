@@ -12,8 +12,6 @@ import { appShell } from './app_setup';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Home from './pages/Home';
-import { SkinProvider } from '@widget_manager/widget_manager';
-import { appSkin } from './skin';
 
 const Users = lazy(() => import('./pages/Users'));
 const Profile = lazy(() => import('./pages/Profile'));
@@ -21,7 +19,7 @@ const SourceCode = lazy(() => import('@skin/code/SourceCode'));
 
 const App: React.FC = () => {
   return (
-    <SkinProvider skin={appSkin}>
+    <>
       <AuthProvider>
         <TooltipLayer />
         <UserProvider>
@@ -77,7 +75,7 @@ const App: React.FC = () => {
           </Routes>
         </UserProvider>
       </AuthProvider>
-    </SkinProvider>
+    </>
   );
 };
 

@@ -2,7 +2,6 @@
 // /api -> localhost:backend. In prod (Layout B) the tunnel routes /api to the
 // backend on the same hostname, so same-origin is correct everywhere.
 import { auth } from './firebase';
-import { perf } from '@widget_manager/utils/perf';
 
 const API_BASE =
   ((import.meta as any).env?.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') || '';
@@ -50,7 +49,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   };
   const asked = performance.now();
   const token = await idToken();
-  perf.recordSpan('sign-in token, before a request', performance.now() - asked);
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await fetch(API_BASE + path, {
@@ -77,7 +75,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (res.status === 204) return undefined as T;
   const read = performance.now();
   const body = await res.json();
-  perf.recordSpan('reading an answer (JSON)', performance.now() - read);
   return body;
 }
 
@@ -115,7 +112,6 @@ async function readIfChanged<T>(
   if (!res.ok) throw new ApiError(res.status, await res.text().catch(() => ''));
   const read = performance.now();
   const data = (await res.json()) as T;
-  perf.recordSpan('reading an answer (JSON)', performance.now() - read);
   return { same: false, data, etag: res.headers.get('etag') };
 }
 
